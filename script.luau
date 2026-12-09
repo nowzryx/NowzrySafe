@@ -1,6 +1,6 @@
 --[[ 
-    NOWZRY PANEL - BALTAZHAR FIGHT EDITION
-    Anti-Ban Automático | Auto Parry para Combate PVP
+    NOWZRY PANEL - BALTAZHAR FIGHT EDITION (V3)
+    Multi-Event Trigger | Auto Parry PVP
 ]]
 
 -- [ANTI-BAN AUTOMÁTICO]
@@ -48,17 +48,21 @@ local function ExecuteParry()
         local character = player.Character
         if not character or not character:FindFirstChild("HumanoidRootPart") then return end
         
-        -- Procura por jogadores próximos que possam estar atacando
         for _, otherPlayer in pairs(game.Players:GetPlayers()) do
             if otherPlayer ~= player and otherPlayer.Character and otherPlayer.Character:FindFirstChild("HumanoidRootPart") then
                 local enemyRoot = otherPlayer.Character.HumanoidRootPart
                 local dist = (character.HumanoidRootPart.Position - enemyRoot.Position).Magnitude
                 
-                -- Se o inimigo estiver muito perto (raio de ataque), dispara a defesa
                 if dist < 12 then 
-                    local remote = game:GetService("ReplicatedStorage"):FindFirstChild("BlockResult")
-                    if remote then
-                        remote:FireServer()
+                    local rs = game:GetService("ReplicatedStorage")
+                    
+                    -- Tentativa múltipla: dispara os eventos mais prováveis de combate
+                    local events = {"remote", "Hit", "MeleeRemote", "BlockResult"}
+                    for _, eventName in pairs(events) do
+                        local remote = rs:FindFirstChild(eventName)
+                        if remote and remote:IsA("RemoteEvent") then
+                            remote:FireServer()
+                        end
                     end
                 end
             end
@@ -75,7 +79,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 ExecuteParry()
-                task.wait(0.1) -- Intervalo para não travar o jogo e não ser banido por spam
+                task.wait(0.1)
             end
         end)
     end
