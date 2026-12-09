@@ -95,14 +95,16 @@ local function TryParry()
     pcall(function()
         local player = game.Players.LocalPlayer
         local char = player.Character
-        if not char then return end
+        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+        
         for _, enemy in pairs(game.Players:GetPlayers()) do
             if enemy ~= player and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
                 local dist = (char.HumanoidRootPart.Position - enemy.Character.HumanoidRootPart.Position).Magnitude
                 if dist < 15 then
-                    VIM:SendMouseButtonEvent(0, 0, 2, true, game, 0)
-                    task.wait(0.02)
-                    VIM:SendMouseButtonEvent(0, 0, 2, false, game, 0)
+                    -- Simulação de clique mais robusta
+                    VIM:SendMouseButtonEvent(0, 0, 0, true, game, 0) -- Botão Esquerdo Down
+                    task.wait(0.01)
+                    VIM:SendMouseButtonEvent(0, 0, 0, false, game, 0) -- Botão Esquerdo Up
                     break
                 end
             end
@@ -118,7 +120,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 TryParry()
-                task.wait(0.15)
+                task.wait(0.05)
             end
         end)
     end
