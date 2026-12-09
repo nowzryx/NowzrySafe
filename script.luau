@@ -57,87 +57,30 @@ local function ExecuteParry()
             end
         end
         
-        ```lua
-if ball and AutoParryEnabled then
-local dist = (character.HumanoidRootPart.Position - ball.Position).Magnitude
-if dist < 25 then
--- Tenta disparar o BlockResult que foi identificado no diagnóstico
-local remote = game:GetService("ReplicatedStorage"):FindFirstChild("BlockResult")
-if remote then
-remote:FireServer()
-end
-end
-end
-end)
-end
-
-ParryBtn.MouseButton1Click:Connect(function()
-AutoParryEnabled = not AutoParryEnabled
-ParryBtn.Text = AutoParryEnabled and "Auto Parry: ON" or "Auto Parry: OFF"
-ParryBtn.BackgroundColor3 = AutoParryEnabled and Color3.fromRGB(0,150,0) or Color3.fromRGB(60,60,60)
-
-if AutoParryEnabled then
-task.spawn(function()
-while AutoParryEnabled do
-ExecuteParry()
-task.wait(0.05)
-end
-end)
-end
-end)
-``````lua
-if ball and AutoParryEnabled then
-local dist = (character.HumanoidRootPart.Position - ball.Position).Magnitude
-if dist < 25 then
--- Tenta disparar o BlockResult que foi identificado no diagnóstico
-local remote = game:GetService("ReplicatedStorage"):FindFirstChild("BlockResult")
-if remote then
-remote:FireServer()
-end
-end
-end
-end)
+        if ball and AutoParryEnabled then
+            local dist = (character.HumanoidRootPart.Position - ball.Position).Magnitude
+            if dist < 25 then
+                -- Dispara o BlockResult identificado no diagnóstico
+                local remote = game:GetService("ReplicatedStorage"):FindFirstChild("BlockResult")
+                if remote then
+                    remote:FireServer()
+                end
+            end
+        end
+    end)
 end
 
 ParryBtn.MouseButton1Click:Connect(function()
-AutoParryEnabled = not AutoParryEnabled
-ParryBtn.Text = AutoParryEnabled and "Auto Parry: ON" or "Auto Parry: OFF"
-ParryBtn.BackgroundColor3 = AutoParryEnabled and Color3.fromRGB(0,150,0) or Color3.fromRGB(60,60,60)
-
-if AutoParryEnabled then
-task.spawn(function()
-while AutoParryEnabled do
-ExecuteParry()
-task.wait(0.05)
-end
-end)
-end
-end)
-``````lua
-if ball and AutoParryEnabled then
-local dist = (character.HumanoidRootPart.Position - ball.Position).Magnitude
-if dist < 25 then
--- Tenta disparar o BlockResult que foi identificado no diagnóstico
-local remote = game:GetService("ReplicatedStorage"):FindFirstChild("BlockResult")
-if remote then
-remote:FireServer()
-end
-end
-end
-end)
-end
-
-ParryBtn.MouseButton1Click:Connect(function()
-AutoParryEnabled = not AutoParryEnabled
-ParryBtn.Text = AutoParryEnabled and "Auto Parry: ON" or "Auto Parry: OFF"
-ParryBtn.BackgroundColor3 = AutoParryEnabled and Color3.fromRGB(0,150,0) or Color3.fromRGB(60,60,60)
-
-if AutoParryEnabled then
-task.spawn(function()
-while AutoParryEnabled do
-ExecuteParry()
-task.wait(0.05)
-end
-end)
-end
+    AutoParryEnabled = not AutoParryEnabled
+    ParryBtn.Text = AutoParryEnabled and "Auto Parry: ON" or "Auto Parry: OFF"
+    ParryBtn.BackgroundColor3 = AutoParryEnabled and Color3.fromRGB(0,150,0) or Color3.fromRGB(60,60,60)
+    
+    if AutoParryEnabled then
+        task.spawn(function()
+            while AutoParryEnabled do
+                ExecuteParry()
+                task.wait(0.05)
+            end
+        end)
+    end
 end)
