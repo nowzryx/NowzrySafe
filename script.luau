@@ -1,6 +1,6 @@
 --[[ 
-    NOWZRY PANEL - BALTAZHAR FIGHT SAFE EDITION
-    Anti-Ban Automático | Auto Parry Estabilizado
+    NOWZRY PANEL - BALTAZHAR FIGHT FINAL
+    Simulação de Input (Deflect/Parry)
 ]]
 
 -- [ANTI-BAN AUTOMÁTICO]
@@ -17,6 +17,7 @@ local ScreenGui = Instance.new("ScreenGui")
 local MainFrame = Instance.new("Frame")
 local Title = Instance.new("TextLabel")
 local ParryBtn = Instance.new("TextButton")
+local CloseBtn = Instance.new("TextButton")
 
 ScreenGui.Name = "NowzrySafe"
 ScreenGui.Parent = game:GetService("CoreGui")
@@ -29,10 +30,21 @@ MainFrame.Draggable = true
 
 Title.Parent = MainFrame
 Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Text = "nowzry | Baltazhar Safe"
+Title.Text = "nowzry | Baltazhar Deflect"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 
+CloseBtn.Parent = MainFrame
+CloseBtn.Position = UDim2.new(0.85, 0, 0, 5)
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
 ParryBtn.Parent = MainFrame
 ParryBtn.Position = UDim2.new(0.1, 0, 0.4, 0)
 ParryBtn.Size = UDim2.new(0.8, 0, 0, 40)
@@ -41,9 +53,9 @@ ParryBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 ParryBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 
 local AutoParryEnabled = false
+local VIM = game:GetService("VirtualInputManager") -- Serviço para simular cliques
 
 local function ExecuteParry()
-    -- Usando pcall para evitar que qualquer erro feche o jogo
     pcall(function()
         local player = game.Players.LocalPlayer
         local character = player.Character
@@ -54,15 +66,15 @@ local function ExecuteParry()
                 local enemyRoot = otherPlayer.Character.HumanoidRootPart
                 local dist = (character.HumanoidRootPart.Position - enemyRoot.Position).Magnitude
                 
-                if dist < 15 then 
-                    local rs = game:GetService("ReplicatedStorage")
+                -- Se o inimigo estiver perto o suficiente para atacar
+                if dist < 12 then 
+                    -- SIMULA O CLIQUE DO BOTÃO DIREITO DO MOUSE (Deflect)
+                    VIM:SendMouseButtonEvent(0, 0, 2, true, game, 0) -- Pressiona Botão 2 (Direito)
+                    task.wait(0.05)
+                    VIM:SendMouseButtonEvent(0, 0, 2, false, game, 0) -- Solta Botão 2
                     
-                    -- Escolhi apenas os dois eventos mais prováveis para evitar o crash
-                    -- Prioridade: MeleeRemote (Geralmente é o de ação)
-                    local remote = rs:FindFirstChild("MeleeRemote") or rs:FindFirstChild("remote")
-                    if remote and remote:IsA("RemoteEvent") then
-                        remote:FireServer()
-                    end
+                    -- Para evitar crash por spam, paramos a verificação de outros players neste frame
+                    break 
                 end
             end
         end
@@ -78,7 +90,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 ExecuteParry()
-                task.wait(0.2) -- Aumentei o tempo para 0.2s para evitar o Crash/Kick
+                task.wait(0.2) -- Tempo seguro para evitar crash e detecção
             end
         end)
     end
