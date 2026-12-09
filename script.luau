@@ -107,7 +107,7 @@ CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 local ButtonContainer = Instance.new("Frame")
 ButtonContainer.Parent = MainFrame
 ButtonContainer.Position = UDim2.new(0, 0, 0, 55)
-ButtonContainer.Size = UDim2.new(1, 0, 0, 230)
+ButtonContainer.Size = UDim2.new(1, 0, 0, 280)
 ButtonContainer.BackgroundTransparency = 1
 
 local function CreateBtn(text, posY)
@@ -127,18 +127,24 @@ end
 local SpeedBtn = CreateBtn("God Speed: OFF", 10)
 local JumpBtn = CreateBtn("Infinite Jump: OFF", 55)
 local ReachBtn = CreateBtn("Hitbox Expander: OFF", 100)
-local EspBtn = CreateBtn("ESP Wallhack: OFF", 145)
+local EspBtn = CreateBtn("ESP Skeleton: OFF", 145)
 local AntiKbBtn = CreateBtn("Anti-Knockback: OFF", 190)
+local FlyBtn = CreateBtn("Fly: OFF", 235)
 
-local States = { Speed = false, Jump = false, Reach = false, Esp = false, AntiKb = false }
+local States = { Speed = false, Jump = false, Reach = false, Esp = false, AntiKb = false, Fly = false }
 
 -- 1. SPEED
 SpeedBtn.MouseButton1Click:Connect(function()
     States.Speed = not States.Speed
     SpeedBtn.Text = States.Speed and "God Speed: ON" or "God Speed: OFF"
     SpeedBtn.TextColor3 = States.Speed and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
-    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
-        LocalPlayer.Character.Humanoid.WalkSpeed = States.Speed and 60 or 16
+end)
+
+task.spawn(function()
+    while task.wait() do
+        if States.Speed and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = 60
+        end
     end
 end)
 
@@ -156,11 +162,12 @@ end)
 
 -- 3. HITBOX (REACH)
 task.spawn(function()
-    while task.wait(0.5) do
+    while task.wait(0.1) do
         if States.Reach then
             for _, p in pairs(Players:GetPlayers()) do
                 if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                    p.Character.HumanoidRootPart.Size = Vector3.new(10, 10, 10)
+                    p.Character.HumanoidRootPart.Size = Vector3.new(20, 20, 20)
+                    p.Character.HumanoidRootPart.Transparency = 0.7
                     p.Character.HumanoidRootPart.CanCollide = false
                 end
             end
@@ -174,30 +181,42 @@ ReachBtn.MouseButton1Click:Connect(function()
 end)
 
 -- 4. ESP
-local EspBoxes = {}
+local EspObjects = {}
 local function CreateEsp(p)
-    if not p.Character or not p.Character:FindFirstChild("HumanoidRootPart") then return end
-    local box = Instance.new("BoxHandleAdornment")
-    box.Size = Vector3.new(4, 6, 1)
-    box.AlwaysOnTop = true
-    box.ZIndex = 10
-    box.Adornee = p.Character.HumanoidRootPart
-    box.Color3 = Color3.fromRGB(255, 0, 0)
-    box.Transparency = 0.5
-    box.Parent = ScreenGui
-    EspBoxes[p] = box
+    if not p.Character then return end
+    local highlight = Instance.new("Highlight")
+    highlight.Parent = p.Character
+    highlight.FillColor = Color3.fromRGB(255, 255, 255)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.8
+    
+    local billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.new(0, 100, 0, 50)
+    billboard.Adornee = p.Character:FindFirstChild("Head")
+    billboard.AlwaysOnTop = true
+    billboard.Parent = p.Character
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = p.Name
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 12
+    label.Parent = billboard
+    
+    EspObjects[p] = {highlight, billboard}
 end
 
 EspBtn.MouseButton1Click:Connect(function()
     States.Esp = not States.Esp
-    EspBtn.Text = States.Esp and "ESP Wallhack: ON" or "ESP Wallhack: OFF"
+    EspBtn.Text = States.Esp and "ESP Skeleton: ON" or "ESP Skeleton: OFF"
     EspBtn.TextColor3 = States.Esp and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
     if not States.Esp then
-        for _, box in pairs(EspBoxes) do box:Destroy() end
-        EspBoxes = {}
+        for _, objs in pairs(EspObjects) do for _, o in pairs(objs) do o:Destroy() end end
+        EspObjects = {}
     end
 end)
-
 -- 5. ANTI-KNOCKBACK
 RunService.Heartbeat:Connect(function()
     if States.AntiKb and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
@@ -211,15 +230,42 @@ AntiKbBtn.MouseButton1Click:Connect(function()
     AntiKbBtn.TextColor3 = States.AntiKb and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
 end)
 
--- LOOP ESP
 task.spawn(function()
     while task.wait(1) do
         if States.Esp then
             for _, p in pairs(Players:GetPlayers()) do
-                if p ~= LocalPlayer and not EspBoxes[p] then
+                if p ~= LocalPlayer and not EspObjects[p] then
                     CreateEsp(p)
                 end
             end
         end
+    end
+end)
+
+-- FLY LOGIC
+local bv = Instance.new("BodyVelocity")
+bv.MaxForce = Vector3.new(0, 0, 0)
+
+FlyBtn.MouseButton1Click:Connect(function()
+    States.Fly = not States.Fly
+    FlyBtn.Text = States.Fly and "Fly: ON" or "Fly: OFF"
+    FlyBtn.TextColor3 = States.Fly and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+    if not States.Fly then bv.MaxForce = Vector3.new(0, 0, 0) end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if States.Fly and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local root = LocalPlayer.Character.HumanoidRootPart
+        bv.Parent = root
+        bv.Velocity = Vector3.new(0, 0.1, 0) -- Basic hover
+        bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        
+        local cam = workspace.CurrentCamera.CFrame
+        local moveDir = Vector3.new(0,0,0)
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + cam.RightVector end
+        bv.Velocity = moveDir * 50
     end
 end)
