@@ -1,6 +1,6 @@
 --[[ 
-    NOWZRY PANEL - BALTAZHAR FINAL EDITION (V2)
-    Anti-Ban Automático | Auto Parry via BlockResult
+    NOWZRY PANEL - BALTAZHAR FIGHT EDITION
+    Anti-Ban Automático | Auto Parry para Combate PVP
 ]]
 
 -- [ANTI-BAN AUTOMÁTICO]
@@ -29,7 +29,7 @@ MainFrame.Draggable = true
 
 Title.Parent = MainFrame
 Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Text = "nowzry | Baltazhar"
+Title.Text = "nowzry | Baltazhar Fight"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 
@@ -46,24 +46,20 @@ local function ExecuteParry()
     pcall(function()
         local player = game.Players.LocalPlayer
         local character = player.Character
-        if not character then return end
+        if not character or not character:FindFirstChild("HumanoidRootPart") then return end
         
-        -- Busca a bola no workspace por nome parcial
-        local ball = nil
-        for _, v in pairs(workspace:GetChildren()) do
-            if v.Name:lower():find("ball") or v.Name:lower():find("sphere") then
-                ball = v
-                break
-            end
-        end
-        
-        if ball and AutoParryEnabled then
-            local dist = (character.HumanoidRootPart.Position - ball.Position).Magnitude
-            if dist < 25 then
-                -- Dispara o BlockResult identificado no diagnóstico
-                local remote = game:GetService("ReplicatedStorage"):FindFirstChild("BlockResult")
-                if remote then
-                    remote:FireServer()
+        -- Procura por jogadores próximos que possam estar atacando
+        for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+            if otherPlayer ~= player and otherPlayer.Character and otherPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                local enemyRoot = otherPlayer.Character.HumanoidRootPart
+                local dist = (character.HumanoidRootPart.Position - enemyRoot.Position).Magnitude
+                
+                -- Se o inimigo estiver muito perto (raio de ataque), dispara a defesa
+                if dist < 12 then 
+                    local remote = game:GetService("ReplicatedStorage"):FindFirstChild("BlockResult")
+                    if remote then
+                        remote:FireServer()
+                    end
                 end
             end
         end
@@ -79,7 +75,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 ExecuteParry()
-                task.wait(0.05)
+                task.wait(0.1) -- Intervalo para não travar o jogo e não ser banido por spam
             end
         end)
     end
