@@ -150,7 +150,7 @@ FlyBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while FlyEnabled and bv.Parent do
                 local cam = workspace.CurrentCamera.CFrame
-                local dir =moveDir = Vector3.new(0,0,0)
+                 local moveDir = Vector3.new(0,0,0)
                 if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.LookVector end
                 if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.LookVector end
                 if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.RightVector end
@@ -169,4 +169,5 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if not gameProcessed and input.KeyCode == Enum.KeyCode.F then
         FlyBtn.MouseButton1Click:Fire()
     end
-end)
+        end
+    end)
