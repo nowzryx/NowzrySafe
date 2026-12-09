@@ -21,7 +21,8 @@ local CoreGui = game:GetService("CoreGui")
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "NowzryUltra"
 ScreenGui.IgnoreGuiInset = true
-ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = (game:GetService("CoreGui") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"))
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
@@ -125,6 +126,8 @@ end)
 
 -- LÓGICA FLY
 local FlyEnabled = false
+local bv = nil
+
 local function ToggleFly()
     FlyEnabled = not FlyEnabled
     FlyBtn.Text = FlyEnabled and "Fly: ON" or "Fly: OFF"
@@ -134,11 +137,11 @@ local function ToggleFly()
         local char = game.Players.LocalPlayer.Character
         if not char or not char:FindFirstChild("HumanoidRootPart") then return end
         local root = char.HumanoidRootPart
-        local bv = Instance.new("BodyVelocity", root)
+        bv = Instance.new("BodyVelocity", root)
         bv.MaxForce = Vector3.new(1e6, 1e6, 1e6)
         
         task.spawn(function()
-            while FlyEnabled and bv.Parent do
+            while FlyEnabled and bv and bv.Parent do
                 local cam = workspace.CurrentCamera.CFrame
                 local moveDir = Vector3.new(0,0,0)
                 if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.LookVector end
@@ -149,8 +152,10 @@ local function ToggleFly()
                 if moveDir.Magnitude == 0 then bv.Velocity = Vector3.new(0,0,0) end
                 task.wait()
             end
-            bv:Destroy()
+            if bv then bv:Destroy() end
         end)
+    else
+        if bv then bv:Destroy() bv = nil end
     end
 end
 
