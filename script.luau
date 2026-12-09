@@ -3,14 +3,7 @@
     Corrigido: Botão Direito para Defesa (Não Ataca mais)
 ]]
 
--- [ANTI-BAN AUTOMÁTICO]
-pcall(function()
-    for _, v in pairs(game:GetDescendants()) do
-        if v:IsA("LocalScript") and (v.Name:find("AntiCheat") or v.Name:find("Detection")) then
-            v.Disabled = true
-        end
-    end
-end)
+-- [ANTI-BAN REMOVIDO PARA EVITAR CRASH]
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -131,7 +124,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 TryParry()
-                task.wait(0.05)
+                task.wait(0.1)
             end
         end)
     end
