@@ -99,12 +99,25 @@ local function TryParry()
         
         for _, enemy in pairs(game.Players:GetPlayers()) do
             if enemy ~= player and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
-                local dist = (char.HumanoidRootPart.Position - enemy.Character.HumanoidRootPart.Position).Magnitude
-                if dist < 15 then
-                    -- Simulação de clique mais robusta
-                    VIM:SendMouseButtonEvent(0, 0, 0, true, game, 0) -- Botão Esquerdo Down
+                local enemyRoot = enemy.Character.HumanoidRootPart
+                local root = char.HumanoidRootPart
+                local dist = (root.Position - enemyRoot.Position).Magnitude
+                
+                -- Verifica se o inimigo está perto e olhando aproximadamente para o jogador
+                local directionToPlayer = (root.Position - enemyRoot.Position).Unit
+                local lookDir = enemyRoot.CFrame.LookVector
+                local dot = directionToPlayer:Dot(lookDir)
+                
+                if dist < 15 and dot > 0.5 then
+                    -- Simula clique do mouse no centro da tela para garantir registro
+                    VIM:SendMouseButtonEvent(500, 500, 0, true, game, 0)
                     task.wait(0.01)
-                    VIM:SendMouseButtonEvent(0, 0, 0, false, game, 0) -- Botão Esquerdo Up
+                    VIM:SendMouseButtonEvent(500, 500, 0, false, game, 0)
+                    
+                    -- Dispara a tecla F (Parry padrão)
+                    VIM:SendKeyEvent(true, Enum.KeyCode.F, false, game)
+                    task.wait(0.01)
+                    VIM:SendKeyEvent(false, Enum.KeyCode.F, false, game)
                     break
                 end
             end
