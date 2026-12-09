@@ -41,12 +41,7 @@ CloseBtn.Size = UDim2.new(0, 25, 0, 25)
 CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 CloseBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
-CloseBtn.Parent = MainFrame
-CloseBtn.Position = UDim2.new(0.85, 0, 0, 5)
-CloseBtn.Size = UDim2.new(0, 25, 0, 25)
-CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+
 
 CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
@@ -112,6 +107,8 @@ ParryBtn.MouseButton1Click:Connect(function()
             end
         end)
     end
+end)
+
 local FlyEnabled = false
 local FlySpeed = 50
 
