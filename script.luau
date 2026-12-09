@@ -158,7 +158,7 @@ FlyBtn.MouseButton1Click:Connect(ToggleFly)
 
 -- ATALHO TECLA F
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if not gameProcessed and input.KeyCode == Enum`.KeyCode.F then
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.F then
         ToggleFly()
     end
 end)
