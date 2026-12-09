@@ -9,10 +9,12 @@ local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
 local RunService = game:GetService("RunService")
 
--- Garantir que o personagem exista antes de começar
-if not LocalPlayer.Character then
-    LocalPlayer.CharacterAdded:Wait()
-end
+-- Garantir que o personagem exista para funções de jogo, mas não travar a UI
+task.spawn(function()
+    if not LocalPlayer.Character then
+        LocalPlayer.CharacterAdded:Wait()
+    end
+end)
 
 -- INTERFACE COM FALLBACK DE SEGURANÇA
 local ScreenGui = Instance.new("ScreenGui")
@@ -35,7 +37,7 @@ MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
 MainFrame.Position = UDim2.new(0.5, -160, 0.5, -150)
 MainFrame.Size = UDim2.new(0, 320, 0, 300)
 MainFrame.Active = true
-MainFrame.Draggable = true
+
 MainFrame.BorderSizePixel = 0
 
 local UICorner = Instance.new("UICorner")
