@@ -1,11 +1,8 @@
 --[[ 
-    NOWZRY PANEL - DEFENSE FIX
-    Corrigido: Botão Direito para Defesa (Não Ataca mais)
+    NOWZRY PANEL - ULTRA REDESIGN
+    Fix: Botões Invisíveis | Estética: Dark Neon
 ]]
 
--- [ANTI-BAN REMOVIDO PARA EVITAR CRASH]
-
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 local CoreGui = game:GetService("CoreGui")
@@ -15,26 +12,35 @@ local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "NowzryUltra"
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = (game:GetService("CoreGui") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Parent = (CoreGui or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"))
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
 MainFrame.Position = UDim2.new(0.5, -150, 0.5, -110)
 MainFrame.Size = UDim2.new(0, 300, 0, 220)
 MainFrame.Active = true
 MainFrame.Draggable = true
+MainFrame.BorderSizePixel = 0
 
 local UICorner = Instance.new("UICorner")
-UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.CornerRadius = UDim.new(0, 15)
 UICorner.Parent = MainFrame
+
+-- Borda Neon (Stroke)
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 2
+UIStroke.Color = Color3.fromRGB(130, 0, 255) -- Roxo Neon
+UIStroke.Parent = MainFrame
 
 local TitleBar = Instance.new("Frame")
 TitleBar.Parent = MainFrame
-TitleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+TitleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 TitleBar.Size = UDim2.new(1, 0, 0, 45)
+TitleBar.BorderSizePixel = 0
+
 local TCorner = Instance.new("UICorner")
-TCorner.CornerRadius = UDim.new(0, 12)
+TCorner.CornerRadius = UDim.new(0, 15)
 TCorner.Parent = TitleBar
 
 local TitleText = Instance.new("TextLabel")
@@ -42,46 +48,59 @@ TitleText.Parent = TitleBar
 TitleText.Position = UDim2.new(0, 15, 0, 0)
 TitleText.Size = UDim2.new(0, 200, 1, 0)
 TitleText.BackgroundTransparency = 1
-TitleText.Text = "NOWZRY | DEFENSE EDITION"
+TitleText.Text = "NOWZRY | ULTRA EDITION"
 TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleText.Font = Enum.Font.GothamBold
+TitleText.TextSize = 16
 TitleText.TextXAlignment = Enum.TextXAlignment.Left
 
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Parent = TitleBar
-CloseBtn.Position = UDim.new(0, 30, 0, 20)
+CloseBtn.Position = UDim2.new(1, -35, 0, 10)
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
 CloseBtn.Text = "X"
-CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+CloseBtn.Font = Enum.Font.GothamBold
+local CCorner = Instance.new("UICorner")
+CCorner.CornerRadius = UDim.new(0, 5)
+CCorner.Parent = CloseBtn
 CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 
+-- Container de Botões (Sem UIListLayout para evitar bugs de posição)
 local ButtonContainer = Instance.new("Frame")
 ButtonContainer.Parent = MainFrame
 ButtonContainer.Position = UDim2.new(0, 0, 0, 55)
 ButtonContainer.Size = UDim2.new(1, 0, 0, 150)
 ButtonContainer.BackgroundTransparency = 1
-local UIList = Instance.new("UIListLayout")
-UIList.Parent = ButtonContainer
-UIList.HorizontalAlignment = Enum.HorizontalAlignment.Center
-UIList.Padding = UDim.new(0, 12)
 
-local function CreateBtn(text)
+local function CreateBtn(text, posY)
     local b = Instance.new("TextButton")
     b.Parent = ButtonContainer
-    b.Size = UDim2.new(0, 260, 0, 45)
-    b.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+    b.Position = UDim2.new(0.1, 0, 0, posY)
+    b.Size = UDim2.new(0.8, 0, 0, 45)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
     b.Text = text
     b.TextColor3 = Color3.fromRGB(200, 200, 200)
     b.Font = Enum.Font.GothamSemibold
+    b.TextSize = 14
+    
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 8)
     c.Parent = b
+    
+    local s = Instance.new("UIStroke")
+    s.Thickness = 1
+    s.Color = Color3.fromRGB(60, 60, 80)
+    s.Parent = b
+    
     return b
 end
 
-local ParryBtn = CreateBtn("Auto Parry: OFF")
-local FlyBtn = CreateBtn("Fly: OFF")
+local ParryBtn = CreateBtn("Auto Parry: OFF", 10)
+local FlyBtn = CreateBtn("Fly: OFF", 65)
 
--- LÓGICA PARRY (CORRIGIDA PARA DEFESA)
+-- LÓGICA PARRY
 local AutoParryEnabled = false
 local function TryParry()
     pcall(function()
@@ -100,15 +119,9 @@ local function TryParry()
                 local dot = directionToPlayer:Dot(lookDir)
                 
                 if dist < 15 and dot > 0.5 then
-                    -- Botão 2 = Botão Direito (Defesa/Parry)
                     VIM:SendMouseButtonEvent(500, 500, 2, true, game, 0)
                     task.wait(0.02)
                     VIM:SendMouseButtonEvent(500, 500, 2, false, game, 0)
-                    
-                    -- Fallback Tecla F
-                    VIM:SendKeyEvent(true, Enum.KeyCode.F, false, game)
-                    task.wait(0.02)
-                    VIM:SendKeyEvent(false, Enum.KeyCode.F, false, game)
                     break
                 end
             end
@@ -124,7 +137,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 TryParry()
-                task.wait(0.1)
+                task.wait(0.05)
             end
         end)
     end
