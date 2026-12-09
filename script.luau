@@ -1,6 +1,6 @@
 --[[ 
-    NOWZRY PANEL - BALTAZHAR FIGHT FINAL
-    Simulação de Input (Deflect/Parry)
+    NOWZRY PANEL - BALTAZHAR SOULS-EDITION
+    Detecção de Ataque + Simulação de Deflect
 ]]
 
 -- [ANTI-BAN AUTOMÁTICO]
@@ -30,9 +30,8 @@ MainFrame.Draggable = true
 
 Title.Parent = MainFrame
 Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Text = "nowzry | Baltazhar Deflect"
+Title.Text = "nowzry | Baltazhar Souls"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 
 CloseBtn.Parent = MainFrame
@@ -45,6 +44,7 @@ CloseBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
 CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
+
 ParryBtn.Parent = MainFrame
 ParryBtn.Position = UDim2.new(0.1, 0, 0.4, 0)
 ParryBtn.Size = UDim2.new(0.8, 0, 0, 40)
@@ -53,7 +53,7 @@ ParryBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 ParryBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 
 local AutoParryEnabled = false
-local VIM = game:GetService("VirtualInputManager") -- Serviço para simular cliques
+local VIM = game:GetService("VirtualInputManager")
 
 local function ExecuteParry()
     pcall(function()
@@ -63,18 +63,24 @@ local function ExecuteParry()
         
         for _, otherPlayer in pairs(game.Players:GetPlayers()) do
             if otherPlayer ~= player and otherPlayer.Character and otherPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                local enemyRoot = otherPlayer.Character.HumanoidRootPart
+                local enemyChar = otherPlayer.Character
+                local enemyRoot = enemyChar.HumanoidRootPart
                 local dist = (character.HumanoidRootPart.Position - enemyRoot.Position).Magnitude
                 
-                -- Se o inimigo estiver perto o suficiente para atacar
-                if dist < 12 then 
-                    -- SIMULA O CLIQUE DO BOTÃO DIREITO DO MOUSE (Deflect)
-                    VIM:SendMouseButtonEvent(0, 0, 2, true, game, 0) -- Pressiona Botão 2 (Direito)
-                    task.wait(0.05)
-                    VIM:SendMouseButtonEvent(0, 0, 2, false, game, 0) -- Solta Botão 2
-                    
-                    -- Para evitar crash por spam, paramos a verificação de outros players neste frame
-                    break 
+                -- Se o inimigo estiver perto e tiver alguma animação de ataque ativa
+                if dist < 15 then 
+                    local humanoid = enemyChar:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        -- Verifica se o inimigo está executando qualquer animação (indicador de ataque)
+                        local animator = humanoid:FindFirstChildOfClass("Animator")
+                        if animator and #animator:GetPlayingAnimationTracks() > 0 then
+                            -- Dispara o Deflect (Botão Direito)
+                            VIM:SendMouseButtonEvent(0, 0, 2, true, game, 0)
+                            task.wait(0.03)
+                            VIM:SendMouseButtonEvent(0, 0, 2, false, game, 0)
+                            break 
+                        end
+                    end
                 end
             end
         end
@@ -90,7 +96,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 ExecuteParry()
-                task.wait(0.2) -- Tempo seguro para evitar crash e detecção
+                task.wait(0.1) -- Timing mais rápido para reagir ao ataque
             end
         end)
     end
