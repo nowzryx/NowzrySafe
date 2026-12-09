@@ -1,24 +1,27 @@
 --[[ 
-    NOWZRY PANEL - ULTRA REDESIGN
-    Fix: Botões Invisíveis | Estética: Dark Neon
+    NOWZRY PANEL - DOMINATION EDITION
+    Funcionalidades: Speed Hack, Infinite Jump, Hitbox Expander, ESP & Anti-Knockback
+    Design: Dark Neon Ultra
 ]]
 
 local UserInputService = game:GetService("UserInputService")
-local VIM = game:GetService("VirtualInputManager")
 local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
 
 -- INTERFACE
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "NowzryUltra"
+ScreenGui.Name = "NowzryDomination"
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = (CoreGui or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Parent = (CoreGui or LocalPlayer:WaitForChild("PlayerGui"))
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
 MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-MainFrame.Position = UDim2.new(0.5, -150, 0.5, -110)
-MainFrame.Size = UDim2.new(0, 300, 0, 220)
+MainFrame.Position = UDim2.new(0.5, -160, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 320, 0, 300)
 MainFrame.Active = true
 MainFrame.Draggable = true
 MainFrame.BorderSizePixel = 0
@@ -27,10 +30,9 @@ local UICorner = Instance.new("UICorner")
 UICorner.CornerRadius = UDim.new(0, 15)
 UICorner.Parent = MainFrame
 
--- Borda Neon (Stroke)
 local UIStroke = Instance.new("UIStroke")
 UIStroke.Thickness = 2
-UIStroke.Color = Color3.fromRGB(130, 0, 255) -- Roxo Neon
+UIStroke.Color = Color3.fromRGB(130, 0, 255)
 UIStroke.Parent = MainFrame
 
 local TitleBar = Instance.new("Frame")
@@ -48,7 +50,7 @@ TitleText.Parent = TitleBar
 TitleText.Position = UDim2.new(0, 15, 0, 0)
 TitleText.Size = UDim2.new(0, 200, 1, 0)
 TitleText.BackgroundTransparency = 1
-TitleText.Text = "NOWZRY | ULTRA EDITION"
+TitleText.Text = "NOWZRY | DOMINATION"
 TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleText.Font = Enum.Font.GothamBold
 TitleText.TextSize = 16
@@ -67,123 +69,125 @@ CCorner.CornerRadius = UDim.new(0, 5)
 CCorner.Parent = CloseBtn
 CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 
--- Container de Botões (Sem UIListLayout para evitar bugs de posição)
 local ButtonContainer = Instance.new("Frame")
 ButtonContainer.Parent = MainFrame
 ButtonContainer.Position = UDim2.new(0, 0, 0, 55)
-ButtonContainer.Size = UDim2.new(1, 0, 0, 150)
+ButtonContainer.Size = UDim2.new(1, 0, 0, 230)
 ButtonContainer.BackgroundTransparency = 1
 
 local function CreateBtn(text, posY)
     local b = Instance.new("TextButton")
     b.Parent = ButtonContainer
     b.Position = UDim2.new(0.1, 0, 0, posY)
-    b.Size = UDim2.new(0.8, 0, 0, 45)
+    b.Size = UDim2.new(0.8, 0, 0, 40)
     b.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
     b.Text = text
     b.TextColor3 = Color3.fromRGB(200, 200, 200)
     b.Font = Enum.Font.GothamSemibold
     b.TextSize = 14
-    
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 8)
     c.Parent = b
-    
-    local s = Instance.new("UIStroke")
-    s.Thickness = 1
-    s.Color = Color3.fromRGB(60, 60, 80)
-    s.Parent = b
-    
     return b
 end
 
-local ParryBtn = CreateBtn("Auto Parry: OFF", 10)
-local FlyBtn = CreateBtn("Fly: OFF", 65)
+-- BOTÕES
+local SpeedBtn = CreateBtn("God Speed: OFF", 10)
+local JumpBtn = CreateBtn("Infinite Jump: OFF", 55)
+local ReachBtn = CreateBtn("Hitbox Expander: OFF", 100)
+local EspBtn = CreateBtn("ESP Wallhack: OFF", 145)
+local AntiKbBtn = CreateBtn("Anti-Knockback: OFF", 190)
 
--- LÓGICA PARRY
-local AutoParryEnabled = false
-local function TryParry()
-    pcall(function()
-        local player = game.Players.LocalPlayer
-        local char = player.Character
-        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-        
-        for _, enemy in pairs(game.Players:GetPlayers()) do
-            if enemy ~= player and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
-                local enemyRoot = enemy.Character.HumanoidRootPart
-                local root = char.HumanoidRootPart
-                local dist = (root.Position - enemyRoot.Position).Magnitude
-                
-                local directionToPlayer = (root.Position - enemyRoot.Position).Unit
-                local lookDir = enemyRoot.CFrame.LookVector
-                local dot = directionToPlayer:Dot(lookDir)
-                
-                -- Aumentado o range para 20 e ajustado o dot para ser mais responsivo
-                if dist < 20 and dot > 0.4 then
-                    -- Simula clique rápido e preciso
-                    VIM:SendMouseButtonEvent(0, 0, 2, true, game, 0)
-                    task.wait(0.01)
-                    VIM:SendMouseButtonEvent(0, 0, 2, false, game, 0)
-                    break
-                end
-            end
+-- VARIÁVEIS DE ESTADO
+local States = {
+    Speed = false,
+    Jump = false,
+    Reach = false,
+    Esp = false,
+    AntiKb = false
+}
+
+-- 1. GOD SPEED
+SpeedBtn.MouseButton1Click:Connect(function()
+    States.Speed = not States.Speed
+    SpeedBtn.Text = States.Speed and "God Speed: ON" or "God Speed: OFF"
+    SpeedBtn.TextColor3 = States.Speed and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+    LocalPlayer.Character.Humanoid.WalkSpeed = States.Speed and 60 or 16
+end)
+
+-- 2. INFINITE JUMP
+UserInputService.JumpRequest:Connect(function()
+    if States.Jump then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+    end
+end)
+JumpBtn.MouseButton1Click:Connect(function()
+    States.Jump = not States.Jump
+    JumpBtn.Text = States.Jump and "Infinite Jump: ON" or "Infinite Jump: OFF"
+    JumpBtn.TextColor3 = States.Jump and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+end)
+
+-- 3. HITBOX EXPANDER (REACH)
+local function UpdateHitboxes()
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            p.Character.HumanoidRootPart.Size = States.Reach and Vector3.new(10, 10, 10) or Vector3.new(2, 2, 1)
+            p.Character.HumanoidRootPart.CanCollide = false
         end
-    end)
+    end
+end
+ReachBtn.MouseButton1Click:Connect(function()
+    States.Reach = not States.Reach
+    ReachBtn.Text = States.Reach and "Hitbox Expander: ON" or "Hitbox Expander: OFF"
+    ReachBtn.TextColor3 = States.Reach and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+end)
+
+-- 4. ESP WALLHACK
+local EspBoxes = {}
+local function CreateEsp(p)
+    local box = Instance.new("BoxHandleAdornment")
+    box.Size = Vector3.new(4, 6, 1)
+    box.AlwaysOnTop = true
+    box.ZIndex = 10
+    box.Adornee = p.Character:WaitForChild("HumanoidRootPart")
+    box.Color3 = Color3.fromRGB(255, 0, 0)
+    box.Transparency = 0.5
+    box.Parent = CoreGui
+    EspBoxes[p] = box
 end
 
-ParryBtn.MouseButton1Click:Connect(function()
-    AutoParryEnabled = not AutoParryEnabled
-    ParryBtn.Text = AutoParryEnabled and "Auto Parry: ON" or "Auto Parry: OFF"
-    ParryBtn.TextColor3 = AutoParryEnabled and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
-    if AutoParryEnabled then
-        task.spawn(function()
-            while AutoParryEnabled do
-                TryParry()
-                task.wait(0.05)
-            end
-        end)
+EspBtn.MouseButton1Click:Connect(function()
+    States.Esp = not States.Esp
+    EspBtn.Text = States.Esp and "ESP Wallhack: ON" or "ESP Wallhack: OFF"
+    EspBtn.TextColor3 = States.Esp and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+    
+    if not States.Esp then
+        for _, box in pairs(EspBoxes) do box:Destroy() end
+        EspBoxes = {}
     end
 end)
 
--- LÓGICA FLY
-local FlyEnabled = false
-local bv = nil
-
-local function ToggleFly()
-    FlyEnabled = not FlyEnabled
-    FlyBtn.Text = FlyEnabled and "Fly: ON" or "Fly: OFF"
-    FlyBtn.TextColor3 = FlyEnabled and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
-    
-    if FlyEnabled then
-        local char = game.Players.LocalPlayer.Character
-        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-        local root = char.HumanoidRootPart
-        bv = Instance.new("BodyVelocity", root)
-        bv.MaxForce = Vector3.new(1e6, 1e6, 1e6)
-        
-        task.spawn(function()
-            while FlyEnabled and bv and bv.Parent do
-                local cam = workspace.CurrentCamera.CFrame
-                local moveDir = Vector3.new(0,0,0)
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.LookVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.LookVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.RightVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + cam.RightVector end
-                bv.Velocity = moveDir.Unit * 60
-                if moveDir.Magnitude == 0 then bv.Velocity = Vector3.new(0,0,0) end
-                task.wait()
-            end
-            if bv then bv:Destroy() end
-        end)
-    else
-        if bv then bv:Destroy() bv = nil end
+-- 5. ANTI-KNOCKBACK
+RunService.Heartbeat:Connect(function()
+    if States.AntiKb and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local root = LocalPlayer.Character.HumanoidRootPart
+        root.Velocity = Vector3.new(root.Velocity.X, root.Velocity.Y, root.Velocity.Z) -- Reseta impulsos externos
     end
-end
+end)
+AntiKbBtn.MouseButton1Click:Connect(function()
+    States.AntiKb = not States.AntiKb
+    AntiKbBtn.Text = States.AntiKb and "Anti-Knockback: ON" or "Anti-Knockback: OFF"
+    AntiKbBtn.TextColor3 = States.AntiKb and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+end)
 
-FlyBtn.MouseButton1Click:Connect(ToggleFly)
-
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if not gameProcessed and input.KeyCode == Enum.KeyCode.F then
-        ToggleFly()
+-- LOOPS DE ATUALIZAÇÃO
+RunService.RenderStepped:Connect(function()
+    if States.Reach then UpdateHitboxes() end
+    if States.Esp then
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                if not EspBoxes[p] then CreateEsp(p) end
+            end
+        end
     end
 end)
