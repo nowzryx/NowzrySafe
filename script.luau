@@ -18,18 +18,19 @@ end)
 
 -- INTERFACE COM FALLBACK DE SEGURANÇA
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "NowzryDomination"
+ScreenGui.Name = "Nowzry_" .. math.random(1000, 9999)
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.ResetOnSpawn = false
 
--- Tenta colocar no CoreGui, se falhar, coloca no PlayerGui
-local success, err = pcall(function()
-    ScreenGui.Parent = CoreGui
-end)
-
-if not success then
-    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+local function SetParent()
+    local success, err = pcall(function()
+        ScreenGui.Parent = CoreGui
+    end)
+    if not success then
+        ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    end
 end
+SetParent()
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
@@ -59,6 +60,28 @@ local TCorner = Instance.new("UICorner")
 TCorner.CornerRadius = UDim.new(0, 15)
 TCorner.Parent = TitleBar
 
+-- Sistema de Arrastar (Drag)
+local dragging, dragInput, dragStart, startPos
+
+local function update(input)
+    local delta = input.Position - dragStart
+    MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        if dragging then update(input) end
+    end
+end)
 local TitleText = Instance.new("TextLabel")
 TitleText.Parent = TitleBar
 TitleText.Position = UDim2.new(0, 15, 0, 0)
