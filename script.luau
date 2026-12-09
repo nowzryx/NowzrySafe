@@ -118,10 +118,12 @@ local function TryParry()
                 local lookDir = enemyRoot.CFrame.LookVector
                 local dot = directionToPlayer:Dot(lookDir)
                 
-                if dist < 15 and dot > 0.5 then
-                    VIM:SendMouseButtonEvent(500, 500, 2, true, game, 0)
-                    task.wait(0.02)
-                    VIM:SendMouseButtonEvent(500, 500, 2, false, game, 0)
+                -- Aumentado o range para 20 e ajustado o dot para ser mais responsivo
+                if dist < 20 and dot > 0.4 then
+                    -- Simula clique rápido e preciso
+                    VIM:SendMouseButtonEvent(0, 0, 2, true, game, 0)
+                    task.wait(0.01)
+                    VIM:SendMouseButtonEvent(0, 0, 2, false, game, 0)
                     break
                 end
             end
