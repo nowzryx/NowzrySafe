@@ -1,6 +1,6 @@
 --[[ 
-    NOWZRY PANEL - BALTAZHAR ULTIMATE BYPASS
-    Tentativa Tripla: Input + Remote + Signal
+    NOWZRY PANEL - FINAL FIX
+    Sintaxe Corrigida | Fly (Tecla F) | Auto Parry
 ]]
 
 -- [ANTI-BAN AUTOMÁTICO]
@@ -17,7 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 local CoreGui = game:GetService("CoreGui")
 
--- INTERFACE (Mantendo o Design Profissional)
+-- INTERFACE
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "NowzryUltra"
 ScreenGui.IgnoreGuiInset = true
@@ -28,6 +28,9 @@ MainFrame.Parent = ScreenGui
 MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 MainFrame.Position = UDim2.new(0.5, -150, 0.5, -110)
 MainFrame.Size = UDim2.new(0, 300, 0, 220)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
 local UICorner = Instance.new("UICorner")
 UICorner.CornerRadius = UDim.new(0, 12)
 UICorner.Parent = MainFrame
@@ -85,36 +88,20 @@ end
 local ParryBtn = CreateBtn("Auto Parry: OFF")
 local FlyBtn = CreateBtn("Fly: OFF")
 
--- LÓGICA DE BYPASS (TENTATIVA TRIPLA)
+-- LÓGICA PARRY
 local AutoParryEnabled = false
 local function TryParry()
     pcall(function()
         local player = game.Players.LocalPlayer
         local char = player.Character
         if not char then return end
-
         for _, enemy in pairs(game.Players:GetPlayers()) do
             if enemy ~= player and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
                 local dist = (char.HumanoidRootPart.Position - enemy.Character.HumanoidRootPart.Position).Magnitude
                 if dist < 15 then
-                    -- 1. TENTATIVA POR INPUT (VIM)
                     VIM:SendMouseButtonEvent(0, 0, 2, true, game, 0)
                     task.wait(0.02)
                     VIM:SendMouseButtonEvent(0, 0, 2, false, game, 0)
-
-                    -- 2. TENTATIVA POR REMOTES (Apenas os mais prováveis)
-                    local rs = game:GetService("ReplicatedStorage")
-                    local remotes = {"MeleeRemote", "remote", "Hit"}
-                    for _, name in pairs(remotes) do
-                        local r = rs:FindFirstChild(name)
-                        if r then r:FireServer() end
-                    end
-                    
-                    -- 3. TENTATIVA POR SIGNAL (Executores Avançados)
-                    if fire leverages and firesignal then
-                        -- Tenta disparar sinais internos do jogo
-                        firesignal("Parry") 
-                    end
                     break
                 end
             end
@@ -130,7 +117,7 @@ ParryBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoParryEnabled do
                 TryParry()
-                task.wait(0.15) -- Intervalo para não crashar
+                task.wait(0.15)
             end
         end)
     end
@@ -138,19 +125,22 @@ end)
 
 -- LÓGICA FLY
 local FlyEnabled = false
-FlyBtn.MouseButton1Click:Connect(function()
+local function ToggleFly()
     FlyEnabled = not FlyEnabled
     FlyBtn.Text = FlyEnabled and "Fly: ON" or "Fly: OFF"
     FlyBtn.TextColor3 = FlyEnabled and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+    
     if FlyEnabled then
         local char = game.Players.LocalPlayer.Character
+        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
         local root = char.HumanoidRootPart
         local bv = Instance.new("BodyVelocity", root)
         bv.MaxForce = Vector3.new(1e6, 1e6, 1e6)
+        
         task.spawn(function()
             while FlyEnabled and bv.Parent do
                 local cam = workspace.CurrentCamera.CFrame
-                 local moveDir = Vector3.new(0,0,0)
+                local moveDir = Vector3.new(0,0,0)
                 if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.LookVector end
                 if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.LookVector end
                 if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.RightVector end
@@ -162,12 +152,13 @@ FlyBtn.MouseButton1Click:Connect(function()
             bv:Destroy()
         end)
     end
+end
 
+FlyBtn.MouseButton1Click:Connect(ToggleFly)
 
--- Atalho de Teclado para Fly (Tecla F)
+-- ATALHO TECLA F
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if not gameProcessed and input.KeyCode == Enum.KeyCode.F then
-        FlyBtn.MouseButton1Click:Fire()
+    if not gameProcessed and input.KeyCode == Enum`.KeyCode.F then
+        ToggleFly()
     end
-        end
-    end)
+end)
