@@ -1,6 +1,6 @@
 --[[ 
-    NOWZRY PANEL - FINAL FIX
-    Sintaxe Corrigida | Fly (Tecla F) | Auto Parry
+    NOWZRY PANEL - DEFENSE FIX
+    Corrigido: Botão Direito para Defesa (Não Ataca mais)
 ]]
 
 -- [ANTI-BAN AUTOMÁTICO]
@@ -49,15 +49,14 @@ TitleText.Parent = TitleBar
 TitleText.Position = UDim2.new(0, 15, 0, 0)
 TitleText.Size = UDim2.new(0, 200, 1, 0)
 TitleText.BackgroundTransparency = 1
-TitleText.Text = "NOWZRY | BYPASS EDITION"
+TitleText.Text = "NOWZRY | DEFENSE EDITION"
 TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleText.Font = Enum.Font.GothamBold
 TitleText.TextXAlignment = Enum.TextXAlignment.Left
 
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Parent = TitleBar
-CloseBtn.Position = UDim2.new(0.88, 0, 0.2, 0)
-CloseBtn.Size = UDim2.new(0, 30, 0, 20)
+CloseBtn.Position = UDim.new(0, 30, 0, 20)
 CloseBtn.Text = "X"
 CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
 CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
@@ -89,7 +88,7 @@ end
 local ParryBtn = CreateBtn("Auto Parry: OFF")
 local FlyBtn = CreateBtn("Fly: OFF")
 
--- LÓGICA PARRY
+-- LÓGICA PARRY (CORRIGIDA PARA DEFESA)
 local AutoParryEnabled = false
 local function TryParry()
     pcall(function()
@@ -103,20 +102,19 @@ local function TryParry()
                 local root = char.HumanoidRootPart
                 local dist = (root.Position - enemyRoot.Position).Magnitude
                 
-                -- Verifica se o inimigo está perto e olhando aproximadamente para o jogador
                 local directionToPlayer = (root.Position - enemyRoot.Position).Unit
                 local lookDir = enemyRoot.CFrame.LookVector
                 local dot = directionToPlayer:Dot(lookDir)
                 
                 if dist < 15 and dot > 0.5 then
-                    -- Simula clique do mouse no centro da tela para garantir registro
-                    VIM:SendMouseButtonEvent(500, 500, 0, true, game, 0)
-                    task.wait(0.01)
-                    VIM:SendMouseButtonEvent(500, 500, 0, false, game, 0)
+                    -- Botão 2 = Botão Direito (Defesa/Parry)
+                    VIM:SendMouseButtonEvent(500, 500, 2, true, game, 0)
+                    task.wait(0.02)
+                    VIM:SendMouseButtonEvent(500, 500, 2, false, game, 0)
                     
-                    -- Dispara a tecla F (Parry padrão)
+                    -- Fallback Tecla F
                     VIM:SendKeyEvent(true, Enum.KeyCode.F, false, game)
-                    task.wait(0.01)
+                    task.wait(0.02)
                     VIM:SendKeyEvent(false, Enum.KeyCode.F, false, game)
                     break
                 end
@@ -176,7 +174,6 @@ end
 
 FlyBtn.MouseButton1Click:Connect(ToggleFly)
 
--- ATALHO TECLA F
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if not gameProcessed and input.KeyCode == Enum.KeyCode.F then
         ToggleFly()
