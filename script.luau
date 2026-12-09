@@ -20,12 +20,13 @@ local CoreGui = game:GetService("CoreGui")
 -- INTERFACE (Mantendo o Design Profissional)
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "NowzryUltra"
+ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = CoreGui
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
 MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-MainFrame.Position = UDim2.new(0.35, 0, 0.3, 0)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -110)
 MainFrame.Size = UDim2.new(0, 300, 0, 220)
 local UICorner = Instance.new("UICorner")
 UICorner.CornerRadius = UDim.new(0, 12)
@@ -160,5 +161,12 @@ FlyBtn.MouseButton1Click:Connect(function()
             end
             bv:Destroy()
         end)
+    end
+
+
+-- Atalho de Teclado para Fly (Tecla F)
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.F then
+        FlyBtn.MouseButton1Click:Fire()
     end
 end)
